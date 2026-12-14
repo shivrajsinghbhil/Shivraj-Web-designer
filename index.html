@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebCraft Studio - क्लाइंट और मालिक पोर्टल</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f1f5f9; color: #1e293b; line-height: 1.6; }
+        
+        /* हेडर */
+        header { background: #0f172a; color: #fff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        header h1 { color: #38bdf8; font-size: 22px; }
+        nav { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        nav a, nav button { color: #fff; text-decoration: none; font-weight: 500; cursor: pointer; background: none; border: none; font-size: 15px; }
+        nav a:hover { color: #38bdf8; }
+        .nav-btn { background: #38bdf8; color: #0f172a !important; padding: 6px 14px; border-radius: 5px; font-weight: bold; }
+        .nav-green { background: #10b981; color: white !important; padding: 6px 14px; border-radius: 5px; font-weight: bold; }
+        .logout-btn { background: #ef4444; color: white !important; padding: 6px 14px; border-radius: 5px; }
+
+        /* कंटेनर्स */
+        .container { max-width: 1150px; margin: auto; padding: 30px 20px; }
+        .auth-box { max-width: 480px; margin: 40px auto; background: white; padding: 35px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .auth-box h2 { text-align: center; margin-bottom: 15px; color: #0f172a; }
+
+        /* फॉर्म स्टाइल्स */
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+        .btn { width: 100%; background: #0f172a; color: white; border: none; padding: 13px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        .btn:hover { background: #0284c7; }
+        .btn-green { background: #10b981; color: white; padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; font-size: 13px; }
+        .btn-blue { background: #0284c7; color: white; padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; font-size: 13px; }
+        .btn-purple { background: #7c3aed; color: white; padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .switch-text { text-align: center; margin-top: 15px; font-size: 14px; }
+        .switch-text span { color: #0284c7; font-weight: bold; cursor: pointer; text-decoration: underline; }
+
+        /* हीरो और कार्ड्स */
+        .hero { background: linear-gradient(135deg, #0f172a, #1e293b); color: white; text-align: center; padding: 45px 20px; border-radius: 10px; margin-bottom: 30px; }
+        .hero h2 { font-size: 28px; margin-bottom: 10px; }
+
+        /* डैशबोर्ड और एडमिन टेबल */
+        .dashboard-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .upload-highlight-box { background: #f0fdf4; border: 2px solid #22c55e; padding: 25px; border-radius: 10px; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { border: 1px solid #cbd5e1; padding: 12px; text-align: left; vertical-align: top; }
+        th { background: #0f172a; color: white; }
+        tr:nth-child(even) { background: #f8fafc; }
+        .status-pending { background: #fef08a; color: #854d0e; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+        .status-ready { background: #bbf7d0; color: #166534; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+
+        /* लाइव कैमरा और फोटो प्रिव्यू बॉक्स */
+        .photo-box { border: 2px dashed #94a3b8; padding: 15px; border-radius: 8px; background: #f8fafc; text-align: center; }
+        #cameraStream { width: 100%; max-width: 300px; border-radius: 8px; display: none; margin: 10px auto; border: 2px solid #0284c7; }
+        #photoPreview { width: 140px; height: 140px; object-fit: cover; border-radius: 8px; display: none; margin: 10px auto; border: 2px solid #10b981; }
+        .thumb-img { width: 65px; height: 65px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; display: block; margin-bottom: 5px; }
+
+        /* मोडल (पूरा फॉर्म देखने के लिए पॉपअप) */
+        .modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: #fff; margin: 5% auto; padding: 25px; border-radius: 10px; width: 90%; max-width: 550px; max-height: 85vh; overflow-y: auto; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .close-modal { float: right; font-size: 24px; font-weight: bold; cursor: pointer; color: #ef4444; }
+
+        .hidden { display: none !important; }
+        footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 20px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <!-- हेडर -->
+    <header>
+        <h1>WebCraft Studio</h1>
+        <nav id="navMenu">
+            <a onclick="showView('loginView')">लॉगिन</a>
+            <a onclick="showView('registerView')" class="nav-btn">रजिस्ट्रेशन करें</a>
+            <a onclick="showView('directDownloadView')" class="nav-green">⬇️ डायरेक्ट डाउनलोड</a>
+            <a onclick="openAdminLogin()" style="color: #38bdf8; font-weight:bold; font-size: 14px;">👑 मालिक (Admin)</a>
+        </nav>
+    </header>
+
+    <!-- 1. लॉगिन व्यू -->
+    <div id="loginView" class="auth-box">
+        <h2>🔐 क्लाइंट लॉगिन</h2>
+        <p style="text-align:center; font-size:14px; color:#64748b; margin-bottom:15px;">नया ऑर्डर करने या अपनी वेबसाइट डाउनलोड करने के लिए लॉगिन करें।</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>मोबाइल नंबर *</label>
+                <input type="tel" id="loginMobile" placeholder="10 अंकों का मोबाइल नंबर" pattern="[0-9]{10}" required>
+            </div>
+            <div class="form-group">
+                <label>पासवर्ड *</label>
+                <input type="password" id="loginPassword" placeholder="अपना पासवर्ड डालें" required>
+            </div>
+            <button type="submit" class="btn">लॉगिन करें</button>
+        </form>
+        <p class="switch-text">नया अकाउंट बनाना है? <span onclick="showView('registerView')">यहाँ रजिस्ट्रेशन करें</span></p>
+        <p class="switch-text">वेबसाइट बन चुकी है? <span style="color:#10b981;" onclick="showView('directDownloadView')">सीधे फ़ाइल डाउनलोड करें</span></p>
+    </div>
+
+    <!-- 1B. डायरेक्ट वेबसाइट डाउनलोड व्यू (फोन नंबर और पासवर्ड डालकर तुरंत डाउनलोड) -->
+    <div id="directDownloadView" class="auth-box hidden" style="border-top: 5px solid #10b981;">
+        <h2>⬇️ अपनी बनी हुई वेबसाइट डाउनलोड करें</h2>
+        <p style="text-align:center; font-size:14px; color:#64748b; margin-bottom:15px;">अपना रजिस्टर्ड मोबाइल नंबर और पासवर्ड डालें—आपकी तैयार वेबसाइट तुरंत मिल जाएगी।</p>
+        <form id="directDownloadForm">
+            <div class="form-group">
+                <label>रजिस्टर्ड मोबाइल नंबर *</label>
+                <input type="tel" id="dlMobile" placeholder="10 अंकों का मोबाइल नंबर" pattern="[0-9]{10}" required>
+            </div>
+            <div class="form-group">
+                <label>आपका पासवर्ड *</label>
+                <input type="password" id="dlPassword" placeholder="अपना पासवर्ड डालें" required>
+            </div>
+            <button type="submit" class="btn" style="background:#10b981;">वेबसाइट खोजें और डाउनलोड करें</button>
+        </form>
+        <div id="directDownloadResult" style="margin-top:20px;"></div>
+        <p class="switch-text"><span onclick="showView('loginView')">← लॉगिन पेज पर वापस जाएं</span></p>
+    </div>
+
+    <!-- 2. रजिस्ट्रेशन व्यू -->
+    <div id="registerView" class="auth-box hidden">
+        <h2>📝 नया रजिस्ट्रेशन फॉर्म</h2>
+        <form id="registerForm">
+            <div class="form-group">
+                <label>पूरा नाम *</label>
+                <input type="text" id="regName" placeholder="जैसे: राहुल शर्मा" required>
+            </div>
+            <div class="form-group">
+                <label>मोबाइल / WhatsApp नंबर *</label>
+                <input type="tel" id="regMobile" placeholder="10 अंकों का मोबाइल नंबर" pattern="[0-9]{10}" required>
+            </div>
+            <div class="form-group">
+                <label>ईमेल आईडी (Email) *</label>
+                <input type="email" id="regEmail" placeholder="example@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>शहर / पूरा पता *</label>
+                <input type="text" id="regCity" placeholder="जैसे: मकसूदनगढ़, मध्य प्रदेश" required>
+            </div>
+            <div class="form-group">
+                <label>बिज़नेस / दुकान का नाम</label>
+                <input type="text" id="regBusiness" placeholder="जैसे: शर्मा इलेक्ट्रॉनिक्स">
+            </div>
+            <div class="form-group">
+                <label>नया पासवर्ड बनाएं *</label>
+                <input type="password" id="regPassword" placeholder="कम से कम 4 अंकों का पासवर्ड" minlength="4" required>
+            </div>
+            <button type="submit" class="btn">रजिस्ट्रेशन पूरा करें</button>
+        </form>
+        <p class="switch-text">पहले से अकाउंट है? <span onclick="showView('loginView')">लॉगिन करें</span></p>
+    </div>
+
+    <!-- 3. क्लाइंट डैशबोर्ड -->
+    <div id="clientDashboard" class="container hidden">
+        <div class="hero">
+            <h2 id="welcomeUser">स्वागत है!</h2>
+            <p>यहाँ से आप अपनी फोटो के साथ नई वेबसाइट का ऑर्डर दे सकते हैं और तैयार होने पर उसे डाउनलोड कर सकते हैं।</p>
+        </div>
+
+        <!-- क्लाइंट के अपने ऑर्डर्स और डाउनलोड सेक्शन -->
+        <div class="dashboard-card">
+            <h3>📦 मेरे ऑर्डर्स और तैयार वेबसाइट (Download Section)</h3>
+            <p style="font-size:14px; color:#64748b;">जब मालिक आपकी वेबसाइट अपलोड कर देंगे, तो यहाँ <strong>Download Website</strong> का बटन आ जाएगा।</p>
+            <div id="clientOrdersList" style="overflow-x:auto;"></div>
+        </div>
+
+        <!-- नया ऑर्डर करने का फॉर्म -->
+        <div class="dashboard-card" style="max-width: 650px; margin: auto;">
+            <h3 style="margin-bottom: 15px;">🚀 नई वेबसाइट का ऑर्डर दें</h3>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>किस तरह की वेबसाइट चाहिए? *</label>
+                    <select id="orderType" required>
+                        <option value="">-- चुनें --</option>
+                        <option value="बिज़नेस वेबसाइट (₹4,999)">बिज़नेस वेबसाइट (₹4,999)</option>
+                        <option value="प्रोफेशनल वेबसाइट (₹9,999)">प्रोफेशनल वेबसाइट (₹9,999)</option>
+                        <option value="ई-कॉमर्स ऑनलाइन स्टोर (₹14,999)">ई-कॉमर्स ऑनलाइन स्टोर (₹14,999)</option>
+                        <option value="पोर्टफोलियो / पर्सनल वेबसाइट">पोर्टफोलियो / पर्सनल वेबसाइट</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>वेबसाइट का नाम (Domain / Title) *</label>
+                    <input type="text" id="orderSiteName" placeholder="जैसे: www.myshop.com या मेरी दुकान" required>
+                </div>
+                <div class="form-group">
+                    <label>वेबसाइट में क्या-क्या फीचर्स या जानकारी डालनी है? *</label>
+                    <textarea id="orderDetails" rows="3" placeholder="अपनी दुकान/बिज़नेस की पूरी जानकारी लिखें..." required></textarea>
+                </div>
+
+                <!-- लाइव कैमरा और फोटो अपलोड सेक्शन -->
+                <div class="form-group">
+                    <label>📸 अपनी या दुकान/प्रोडक्ट की फोटो लगाएं (जो वेबसाइट में लगानी है) *</label>
+                    <div class="photo-box">
+                        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:10px;">
+                            <button type="button" onclick="startCamera()" class="btn-blue">📷 लाइव कैमरा चालू करें</button>
+                            <label class="btn-purple" style="margin:0; cursor:pointer;">
+                                📁 गैलरी से फोटो चुनें
+                                <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleGalleryUpload(event)">
+                            </label>
+                        </div>
+                        
+                        <video id="cameraStream" autoplay playsinline></video>
+                        <button type="button" id="captureBtn" onclick="capturePhoto()" class="btn-green" style="display:none; margin:10px auto;">📸 फोटो खींचें (Capture)</button>
+                        <canvas id="photoCanvas" style="display:none;"></canvas>
+                        
+                        <img id="photoPreview" alt="Selected Photo">
+                        <p id="photoStatus" style="font-size:13px; color:#64748b;">कोई फोटो नहीं चुनी गई है</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">ऑर्डर सबमिट करें (वेबसाइट और WhatsApp पर भेजें)</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. मालिक का एडमिन पैनल (Owner Dashboard) -->
+    <div id="adminPanel" class="container hidden">
+        <div class="dashboard-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h2>👑 मालिक डैशबोर्ड (कस्टमर ऑर्डर्स और वेबसाइट अपलोड)</h2>
+                <button onclick="logout()" class="logout-btn" style="border:none; cursor:pointer;">लॉगआउट</button>
+            </div>
+
+            <!-- मालिक के लिए सीधा वेबसाइट अपलोड बॉक्स -->
+            <div class="upload-highlight-box" style="margin-top:20px;">
+                <h3 style="color:#166534; margin-bottom:10px;">📤 ग्राहक की तैयार वेबसाइट अपलोड करें (Direct Upload)</h3>
+                <p style="font-size:14px; color:#15803d; margin-bottom:15px;">यहाँ से कस्टमर का मोबाइल नंबर चुनें और उसकी बनी हुई वेबसाइट (.html या .zip) अपलोड कर दें। कस्टमर अपना फोन नंबर और पासवर्ड डालकर इसे तुरंत डाउनलोड कर लेगा।</p>
+                
+                <form id="ownerDirectUploadForm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:15px; align-items:end;">
+                    <div class="form-group" style="margin:0;">
+                        <label>कस्टमर का मोबाइल नंबर चुनें *</label>
+                        <select id="selectCustomerMobile" required>
+                            <option value="">-- कस्टमर चुनें --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>वेबसाइट का नाम / टाइटल *</label>
+                        <input type="text" id="uploadSiteTitle" placeholder="जैसे: My Shop Website" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>तैयार वेबसाइट फ़ाइल (.html / .zip) *</label>
+                        <input type="file" id="directWebsiteFile" accept=".html,.zip,.txt" style="background:white; padding:8px;" required>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn" style="background:#16a34a; padding:12px;">📤 अपलोड करें</button>
+                    </div>
+                </form>
+            </div>
+            
+            <h3 style="margin-top:25px;">📋 प्राप्त हुए सभी ऑर्डर्स (Full Details)</h3>
+            <div id="adminOrdersTable" style="overflow-x:auto;"></div>
+
+            <h3 style="margin-top:35px;">👥 रजिस्टर्ड क्लाइंट्स की लिस्ट</h3>
+            <div id="adminUsersTable" style="overflow-x:auto;"></div>
+        </div>
+    </div>
+
+    <!-- पूरा फॉर्म देखने का पॉपअप (Modal for Owner) -->
+    <div id="formDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h3 style="margin-bottom:15px; color:#0f172a;">📄 ग्राहक का पूरा ऑर्डर फॉर्म</h3>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 WebCraft Studio | मालिक संपर्क: <a href="tel:+918085887964" style="color: #38bdf8; text-decoration: none;">+91 80858 87964</a></p>
+    </footer>
+
+    <script>
+        const MY_WHATSAPP_NUMBER = "918085887964";
+        const ADMIN_PASS = "1234";
+        let currentPhotoBase64 = "";
+        let videoStream = null;
+
+        function showView(viewId) {
+            stopCamera();
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('directDownloadView').classList.add('hidden');
+            document.getElementById('registerView').classList.add('hidden');
+            document.getElementById('clientDashboard').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        window.onload = function() {
+            const currentUser = JSON.parse(localStorage.getItem('loggedInUser'));
+            if (currentUser) {
+                loadClientDashboard(currentUser);
+            } else {
+                showView('loginView');
+            }
+        };
+
+        // --- लाइव कैमरा और फोटो अपलोड फंक्शन ---
+        async function startCamera() {
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                const video = document.getElementById('cameraStream');
+                video.srcObject = videoStream;
+                video.style.display = 'block';
+                document.getElementById('captureBtn').style.display = 'inline-block';
+                document.getElementById('photoPreview').style.display = 'none';
+                document.getElementById('photoStatus').innerText = "कैमरा चालू है, फोटो खींचने के लिए बटन दबाएं...";
+            } catch (err) {
+                alert("❌ कैमरा चालू नहीं हो पाया। कृपया ब्राउज़र में कैमरे की अनुमति दें या गैलरी से फोटो चुनें।");
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('cameraStream');
+            const canvas = document.getElementById('photoCanvas');
+            canvas.width = 400;
+            canvas.height = (video.videoHeight / video.videoWidth) * 400 || 300;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+            showCapturedPreview(currentPhotoBase64, "✅ लाइव फोटो खींच ली गई है!");
+            stopCamera();
+        }
+
+        function stopCamera() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            document.getElementById('cameraStream').style.display = 'none';
+            document.getElementById('captureBtn').style.display = 'none';
+        }
+
+        function handleGalleryUpload(event) {
+            stopCamera();
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 500;
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    showCapturedPreview(currentPhotoBase64, `✅ फोटो चुनी गई: ${file.name}`);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showCapturedPreview(dataUrl, msg) {
+            const preview = document.getElementById('photoPreview');
+            preview.src = dataUrl;
+            preview.style.display = 'block';
+            document.getElementById('photoStatus').style.color = "green";
+            document.getElementById('photoStatus').innerText = msg;
+        }
+
+        // --- 1. रजिस्ट्रेशन ---
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mobile = document.getElementById('regMobile').value;
+            let users = JSON.parse(localStorage.getItem('webUsers')) || [];
+
+            if (users.some(u => u.mobile === mobile)) {
+                alert("⚠️ यह मोबाइल नंबर पहले से रजिस्टर है! कृपया लॉगिन करें।");
+                showView('loginView');
+                return;
+            }
+
+            const newUser = {
+                name: document.getElementById('regName').value,
+                mobile: mobile,
+                email: document.getElementById('regEmail').value,
+                city: document.getElementById('regCity').value,
+                business: document.getElementById('regBusiness').value || "N/A",
+                password: document.getElementById('regPassword').value,
+                regDate: new Date().toLocaleDateString('hi-IN')
+            };
+
+            users.push(newUser);
+            localStorage.setItem('webUsers', JSON.stringify(users));
+            alert("✅ रजिस्ट्रेशन सफल रहा! अब लॉगिन करें।");
+            this.reset();
+            showView('loginView');
+        });
+
+        // --- 2. लॉगिन ---
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mobile = document.getElementById('loginMobile').value;
+            const pass = document.getElementById('loginPassword').value;
+            let users = JSON.parse(localStorage.getItem('webUsers')) || [];
+
+            const validUser = users.find(u => u.mobile === mobile && u.password === pass);
+            if (validUser) {
+                localStorage.setItem('loggedInUser', JSON.stringify(validUser));
+                this.reset();
+                loadClientDashboard(validUser);
+            } else {
+                alert("❌ गलत मोबाइल नंबर या पासवर्ड!");
+            }
+        });
+
+        // --- 2B. डायरेक्ट डाउनलोड फॉर्म (फोन नंबर और पासवर्ड डालकर तुरंत डाउनलोड) ---
+        document.getElementById('directDownloadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mobile = document.getElementById('dlMobile').value;
+            const pass = document.getElementById('dlPassword').value;
+            const resultBox = document.getElementById('directDownloadResult');
+
+            let users = JSON.parse(localStorage.getItem('webUsers')) || [];
+            const validUser = users.find(u => u.mobile === mobile && u.password === pass);
+
+            if (!validUser) {
+                resultBox.innerHTML = `<p style="color:red; font-weight:bold; text-align:center;">❌ गलत मोबाइल नंबर या पासवर्ड! कृपया सही जानकारी डालें।</p>`;
+                return;
+            }
+
+            let orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+            const userReadyFiles = orders.filter(o => o.userMobile === mobile && o.fileData);
+
+            if (userReadyFiles.length === 0) {
+                resultBox.innerHTML = `<div style="background:#fef9c3; padding:15px; border-radius:8px; text-align:center; color:#854d0e;">
+                    <strong>नमस्ते ${validUser.name} जी!</strong><br>आपकी वेबसाइट अभी बन रही है। अपलोड होते ही यहाँ डाउनलोड लिंक आ जाएगा।
+                </div>`;
+                return;
+            }
+
+            let html = `<div style="background:#dcfce7; padding:15px; border-radius:8px; border:1px solid #22c55e;">
+                <h4 style="color:#166534; margin-bottom:10px;">🎉 नमस्ते ${validUser.name} जी! आपकी वेबसाइट तैयार है:</h4>`;
+            
+            userReadyFiles.forEach(item => {
+                html += `<div style="background:white; padding:12px; border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <strong>${item.siteName}</strong><br>
+                        <small style="color:#64748b;">फ़ाइल: ${item.fileName}</small>
+                    </div>
+                    <a href="${item.fileData}" download="${item.fileName}" class="btn-green">⬇️ अभी डाउनलोड करें</a>
+                </div>`;
+            });
+            html += `</div>`;
+            resultBox.innerHTML = html;
+        });
+
+        function loadClientDashboard(user) {
+            showView('clientDashboard');
+            document.getElementById('welcomeUser').innerText = `स्वागत है, ${user.name} जी!`;
+            document.getElementById('navMenu').innerHTML = `
+                <span style="color:#38bdf8; font-size:14px;">👤 ${user.name}</span>
+                <button onclick="logout()" class="logout-btn">लॉगआउट</button>
+            `;
+            renderClientOrders(user.mobile);
+        }
+
+        function logout() {
+            localStorage.removeItem('loggedInUser');
+            document.getElementById('navMenu').innerHTML = `
+                <a onclick="showView('loginView')">लॉगिन</a>
+                <a onclick="showView('registerView')" class="nav-btn">रजिस्ट्रेशन करें</a>
+                <a onclick="showView('directDownloadView')" class="nav-green">⬇️ डायरेक्ट डाउनलोड</a>
+                <a onclick="openAdminLogin()" style="color: #38bdf8; font-weight:bold; font-size: 14px;">👑 मालिक (Admin)</a>
+            `;
+            showView('loginView');
+        }
+
+        // --- 3. ऑर्डर सबमिट करना ---
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('loggedInUser'));
+            if (!user) return;
+
+            if (!currentPhotoBase64) {
+                alert("⚠️ कृपया लाइव कैमरा से अपनी फोटो खींचें या गैलरी से कोई फोटो चुनें!");
+                return;
+            }
+
+            const order = {
+                orderId: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+                userName: user.name,
+                userMobile: user.mobile,
+                userEmail: user.email,
+                userCity: user.city,
+                userBusiness: user.business,
+                type: document.getElementById('orderType').value,
+                siteName: document.getElementById('orderSiteName').value,
+                details: document.getElementById('orderDetails').value,
+                clientPhoto: currentPhotoBase64,
+                date: new Date().toLocaleString('hi-IN'),
+                status: "Pending",
+                fileName: "",
+                fileData: ""
+            };
+
+            let orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+            orders.unshift(order);
+            
+            try {
+                localStorage.setItem('webOrders', JSON.stringify(orders));
+            } catch (err) {
+                alert("❌ स्टोरेज भर गया है, कृपया छोटी फोटो चुनें।");
+                return;
+            }
+
+            renderClientOrders(user.mobile);
+            this.reset();
+            currentPhotoBase64 = "";
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoStatus').innerText = "कोई फोटो नहीं चुनी गई है";
+
+            const msg = `*नया वेबसाइट ऑर्डर (${order.orderId})*%0A%0A*नाम:* ${user.name}%0A*मोबाइल:* ${user.mobile}%0A*ईमेल:* ${user.email}%0A*शहर:* ${user.city}%0A*बिज़नेस:* ${user.business}%0A*वेबसाइट प्रकार:* ${order.type}%0A*साइट का नाम:* ${order.siteName}%0A*विवरण:* ${order.details}%0A%0A_(ग्राहक ने फोटो भी अपलोड की है, वेबसाइट के Admin पैनल से डाउनलोड करें)_`;
+            alert("✅ आपका ऑर्डर वेबसाइट पर सेव हो गया है! अब मालिक के WhatsApp पर भी भेजा जा रहा है।");
+            window.location.href = `https://wa.me/${MY_WHATSAPP_NUMBER}?text=${msg}`;
+        });
+
+        function renderClientOrders(mobile) {
+            const orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+            const myOrders = orders.filter(o => o.userMobile === mobile);
+            const container = document.getElementById('clientOrdersList');
+
+            if (myOrders.length === 0) {
+                container.innerHTML = "<p style='margin-top:15px; color:#64748b;'>आपने अभी तक कोई वेबसाइट ऑर्डर नहीं की है।</p>";
+                return;
+            }
+
+            let html = `<table>
+                <tr>
+                    <th>ऑर्डर ID</th>
+                    <th>आपकी फोटो</th>
+                    <th>वेबसाइट का नाम</th>
+                    <th>प्रकार</th>
+                    <th>स्टेटस</th>
+                    <th>डाउनलोड (Download)</th>
+                </tr>`;
+
+            myOrders.forEach(o => {
+                let downloadBtn = o.fileData 
+                    ? `<a href="${o.fileData}" download="${o.fileName}" class="btn-green">⬇️ वेबसाइट डाउनलोड करें</a>`
+                    : `<span style="color:#64748b; font-size:13px;">वेबसाइट बन रही है...</span>`;
+
+                let statusBadge = o.fileData 
+                    ? `<span class="status-ready">तैयार है (Ready)</span>` 
+                    : `<span class="status-pending">प्रोसेस में (Pending)</span>`;
+
+                let photoImg = o.clientPhoto ? `<img src="${o.clientPhoto}" class="thumb-img">` : "No Photo";
+
+                html += `<tr>
+                    <td><strong>${o.orderId}</strong><br><small>${o.date}</small></td>
+                    <td>${photoImg}</td>
+                    <td>${o.siteName}</td>
+                    <td>${o.type}</td>
+                    <td>${statusBadge}</td>
+                    <td>${downloadBtn}</td>
+                </tr>`;
+            });
+            html += `</table>`;
+            container.innerHTML = html;
+        }
+
+        // --- 4. मालिक का एडमिन पैनल ---
+        function openAdminLogin() {
+            const pass = prompt("मालिक (Admin) पासवर्ड डालें:");
+            if (pass === ADMIN_PASS) {
+                showView('adminPanel');
+                renderAdminTables();
+            } else if (pass !== null) {
+                alert("❌ गलत पासवर्ड!");
+            }
+        }
+
+        // मालिक द्वारा ऊपर दिए गए डायरेक्ट बॉक्स से कस्टमर की वेबसाइट अपलोड करना
+        document.getElementById('ownerDirectUploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const targetMobile = document.getElementById('selectCustomerMobile').value;
+            const siteTitle = document.getElementById('uploadSiteTitle').value;
+            const fileInput = document.getElementById('directWebsiteFile');
+
+            if (!targetMobile || !fileInput.files || fileInput.files.length === 0) {
+                alert("⚠️ कृपया कस्टमर और वेबसाइट की फ़ाइल चुनें!");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(event) {
+                let users = JSON.parse(localStorage.getItem('webUsers')) || [];
+                let orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+                const customer = users.find(u => u.mobile === targetMobile);
+
+                // अगर कस्टमर का पहले से कोई पेंडिंग ऑर्डर है तो उसी में फ़ाइल जोड़ें, वरना नया रिकॉर्ड बनाएं
+                const existingOrderIndex = orders.findIndex(o => o.userMobile === targetMobile && !o.fileData);
+
+                if (existingOrderIndex !== -1) {
+                    orders[existingOrderIndex].fileName = file.name;
+                    orders[existingOrderIndex].fileData = event.target.result;
+                    orders[existingOrderIndex].status = "Ready";
+                } else {
+                    orders.unshift({
+                        orderId: "WEB-" + Math.floor(1000 + Math.random() * 9000),
+                        userName: customer ? customer.name : "Customer",
+                        userMobile: targetMobile,
+                        userEmail: customer ? customer.email : "",
+                        userCity: customer ? customer.city : "",
+                        userBusiness: customer ? customer.business : "",
+                        type: "Completed Website",
+                        siteName: siteTitle,
+                        details: "मालिक द्वारा सीधे अपलोड की गई वेबसाइट",
+                        clientPhoto: "",
+                        date: new Date().toLocaleString('hi-IN'),
+                        status: "Ready",
+                        fileName: file.name,
+                        fileData: event.target.result
+                    });
+                }
+
+                try {
+                    localStorage.setItem('webOrders', JSON.stringify(orders));
+                    alert(`✅ वेबसाइट "${file.name}" सफलतापूर्वक अपलोड हो गई है!
+अब कस्टमर (${targetMobile}) अपना फोन नंबर और पासवर्ड डालकर इसे डाउनलोड कर सकता है।`);
+                    document.getElementById('ownerDirectUploadForm').reset();
+                    renderAdminTables();
+                } catch (err) {
+                    alert("❌ फ़ाइल बहुत बड़ी है! कृपया 2MB से छोटी .html या .zip फ़ाइल अपलोड करें।");
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function renderAdminTables() {
+            const orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+            const users = JSON.parse(localStorage.getItem('webUsers')) || [];
+
+            // कस्टमर ड्रॉपडाउन अपडेट करें
+            const customerSelect = document.getElementById('selectCustomerMobile');
+            customerSelect.innerHTML = `<option value="">-- कस्टमर चुनें (${users.length}) --</option>`;
+            users.forEach(u => {
+                customerSelect.innerHTML += `<option value="${u.mobile}">${u.name} (${u.mobile})</option>`;
+            });
+
+            const orderContainer = document.getElementById('adminOrdersTable');
+            if (orders.length === 0) {
+                orderContainer.innerHTML = "<p style='margin-top:10px;'>अभी कोई ऑर्डर नहीं है।</p>";
+            } else {
+                let oHtml = `<table>
+                    <tr>
+                        <th>ऑर्डर ID</th>
+                        <th>ग्राहक की जानकारी</th>
+                        <th>ग्राहक की फोटो</th>
+                        <th>पूरा फॉर्म देखें</th>
+                        <th>वेबसाइट अपलोड / स्टेटस</th>
+                    </tr>`;
+                orders.forEach((o, index) => {
+                    let uploadStatus = o.fileData ? `<br><small style="color:green; font-weight:bold;">✅ अपलोड: ${o.fileName}</small>` : "";
+                    let photoSection = o.clientPhoto 
+                        ? `<img src="${o.clientPhoto}" class="thumb-img">
+                           <a href="${o.clientPhoto}" download="Photo_${o.userName}_${o.orderId}.jpg" class="btn-purple" style="font-size:11px; padding:4px 8px; text-decoration:none; display:inline-block;">⬇️ फोटो डाउनलोड</a>`
+                        : "<small style='color:#64748b;'>फोटो नहीं</small>";
+
+                    oHtml += `<tr>
+                        <td><strong>${o.orderId}</strong><br><small>${o.date}</small></td>
+                        <td><strong>${o.userName}</strong><br>📞 <a href="tel:${o.userMobile}">${o.userMobile}</a><br><small>${o.userCity}</small></td>
+                        <td>${photoSection}</td>
+                        <td>
+                            <strong>${o.siteName}</strong><br>
+                            <small>${o.type}</small><br><br>
+                            <button onclick="viewFullForm(${index})" class="btn-green" style="font-size:12px;">👁️ पूरा फॉर्म देखें</button>
+                        </td>
+                        <td>
+                            <input type="file" id="file_${index}" accept=".html,.zip,.txt" style="font-size:12px; margin-bottom:5px;"><br>
+                            <button onclick="uploadClientWebsite(${index})" class="btn-blue" style="font-size:12px;">📤 फ़ाइल अपलोड करें</button>
+                            ${uploadStatus}
+                        </td>
+                    </tr>`;
+                });
+                oHtml += `</table>`;
+                orderContainer.innerHTML = oHtml;
+            }
+
+            const userContainer = document.getElementById('adminUsersTable');
+            if (users.length === 0) {
+                userContainer.innerHTML = "<p style='margin-top:10px;'>कोई रजिस्टर्ड यूजर नहीं है।</p>";
+            } else {
+                let uHtml = `<table>
+                    <tr>
+                        <th>नाम</th>
+                        <th>मोबाइल नंबर</th>
+                        <th>पासवर्ड</th>
+                        <th>ईमेल</th>
+                        <th>शहर</th>
+                        <th>तारीख</th>
+                    </tr>`;
+                users.forEach(u => {
+                    uHtml += `<tr>
+                        <td><strong>${u.name}</strong></td>
+                        <td>${u.mobile}</td>
+                        <td><code>${u.password}</code></td>
+                        <td>${u.email}</td>
+                        <td>${u.city}</td>
+                        <td>${u.regDate}</td>
+                    </tr>`;
+                });
+                uHtml += `</table>`;
+                userContainer.innerHTML = uHtml;
+            }
+        }
+
+        function viewFullForm(index) {
+            const orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+            const o = orders[index];
+            if (!o) return;
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <p><strong>ऑर्डर ID:</strong> ${o.orderId}</p>
+                <p><strong>तारीख और समय:</strong> ${o.date}</p>
+                <hr style="margin:10px 0;">
+                <p><strong>ग्राहक का नाम:</strong> ${o.userName}</p>
+                <p><strong>मोबाइल नंबर:</strong> <a href="tel:${o.userMobile}">${o.userMobile}</a></p>
+                <p><strong>ईमेल आईडी:</strong> ${o.userEmail}</p>
+                <p><strong>शहर / पता:</strong> ${o.userCity}</p>
+                <p><strong>बिज़नेस / दुकान:</strong> ${o.userBusiness}</p>
+                <hr style="margin:10px 0;">
+                <p><strong>वेबसाइट का प्रकार:</strong> ${o.type}</p>
+                <p><strong>वेबसाइट का नाम:</strong> ${o.siteName}</p>
+                <p><strong>ग्राहक की पूरी डिमांड/विवरण:</strong><br><span style="background:#f1f5f9; padding:8px; display:block; border-radius:5px; margin-top:5px;">${o.details}</span></p>
+                <hr style="margin:10px 0;">
+                <p><strong>अपलोड की गई फोटो:</strong></p>
+                ${o.clientPhoto ? `<img src="${o.clientPhoto}" style="max-width:100%; border-radius:8px; margin-top:8px; border:1px solid #ccc;"><br><a href="${o.clientPhoto}" download="Photo_${o.userName}.jpg" class="btn-purple" style="margin-top:10px; display:inline-block; text-decoration:none;">⬇️ फोटो डाउनलोड करें</a>` : 'कोई फोटो नहीं'}
+            `;
+            document.getElementById('formDetailsModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('formDetailsModal').style.display = 'none';
+        }
+
+        function uploadClientWebsite(orderIndex) {
+            const fileInput = document.getElementById(`file_${orderIndex}`);
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert("⚠️ कृपया पहले बनाई गई वेबसाइट की फ़ाइल (.html या .zip) चुनें!");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                let orders = JSON.parse(localStorage.getItem('webOrders')) || [];
+                orders[orderIndex].fileName = file.name;
+                orders[orderIndex].fileData = e.target.result;
+                orders[orderIndex].status = "Ready";
+                
+                try {
+                    localStorage.setItem('webOrders', JSON.stringify(orders));
+                    alert(`✅ वेबसाइट "${file.name}" अपलोड हो गई है! अब क्लाइंट अपना नंबर और पासवर्ड डालकर इसे डाउनलोड कर सकता है।`);
+                    renderAdminTables();
+                } catch (err) {
+                    alert("❌ फ़ाइल बहुत बड़ी है! कृपया 2MB से छोटी .html या .zip फ़ाइल अपलोड करें।");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+
+</body>
+</html>
